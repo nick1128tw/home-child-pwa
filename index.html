@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<!-- saved from url=(0059)file:///C:/Users/nick.chen/Downloads/chore-study-pwa_3.html -->
+<html lang="zh-TW"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="學習打卡">
+<meta name="theme-color" content="#1a0a2e">
+<title>學習打卡</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --r:16px;--r2:12px;--r3:8px;
+  --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+}
+
+/* ── Global ─────────────────── */
+body{font-family:-apple-system,'Helvetica Neue',sans-serif;min-height:100vh;overflow-x:hidden;background:#111}
+.app{max-width:430px;margin:0 auto;min-height:100vh;position:relative}
+.screen{display:none;flex-direction:column;min-height:100vh}
+.screen.active{display:flex}
+button{cursor:pointer;font-family:inherit}
+
+/* ── SELECT USER ────────────────────────────── */
+#select-user{
+  background:linear-gradient(160deg,#0d0d1a 0%,#1a0a2e 50%,#0a1628 100%);
+  align-items:center;justify-content:center;gap:28px;padding:48px 24px;
+}
+.su-title{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.4);text-align:center}
+.su-cards{display:flex;flex-direction:column;gap:16px;width:100%;max-width:320px}
+.su-card{border-radius:20px;padding:20px 24px;display:flex;align-items:center;gap:18px;border:1.5px solid;cursor:pointer;transition:transform 0.2s,opacity 0.2s;position:relative;overflow:hidden}
+.su-card:active{transform:scale(0.96)}
+.su-card.daughter{background:linear-gradient(135deg,rgba(162,28,175,0.3),rgba(88,28,135,0.4));border-color:rgba(192,132,252,0.5)}
+.su-card.son{background:linear-gradient(135deg,rgba(6,78,59,0.4),rgba(5,46,22,0.5));border-color:rgba(52,211,153,0.4)}
+.su-card-emoji{font-size:44px;line-height:1}
+.su-card-info{flex:1}
+.su-card-name{font-size:20px;font-weight:700;color:#fff;margin-bottom:3px}
+.su-card-sub{font-size:13px;opacity:.6;color:#fff}
+.su-card-arrow{font-size:20px;opacity:.5;color:#fff}
+.su-parent{margin-top:8px;padding:14px 20px;border-radius:var(--r);border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.5);font-size:13px;text-align:center;width:100%;max-width:320px}
+.su-parent:active{background:rgba(255,255,255,0.1)}
+
+/* ── PIN SCREEN ───────────────────────────── */
+#pin-screen{align-items:center;justify-content:center;gap:24px;padding:40px 24px}
+#pin-screen.daughter-theme{background:linear-gradient(160deg,#1a0a2e,#0d0520)}
+#pin-screen.son-theme{background:linear-gradient(160deg,#0a1a0a,#0d1f0d)}
+#pin-screen.parent-theme{background:linear-gradient(160deg,#1a1a0a,#0d0d20)}
+.pin-avatar{font-size:64px;text-align:center}
+.pin-title{font-size:20px;font-weight:700;color:#fff;text-align:center}
+.pin-sub{font-size:14px;color:rgba(255,255,255,0.5);text-align:center}
+.pin-dots{display:flex;gap:16px;justify-content:center}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,0.3);background:transparent;transition:background 0.15s}
+.pin-dot.filled{background:#fff;border-color:#fff}
+.pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:280px}
+.pin-key{aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;font-size:22px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:background 0.1s;user-select:none}
+.pin-key:active{background:rgba(255,255,255,0.25)}
+.pin-key.del{font-size:18px}
+.pin-error{color:#f87171;font-size:14px;text-align:center;min-height:20px}
+.pin-back{background:none;border:none;color:rgba(255,255,255,0.4);font-size:14px;padding:8px}
+
+/* ── DAUGHTER THEME ──────────────────────── */
+.daughter-app{
+  background:#0d0520;
+  --accent:#c084fc;--accent2:#e879f9;--accent3:#a855f7;
+  --card-bg:rgba(88,28,135,0.2);--card-border:rgba(192,132,252,0.25);
+  --text:#f3e8ff;--text2:#c4b5fd;--text3:#7c3aed;
+  --green:#86efac;--red:#f9a8d4;--yellow:#fde68a;
+  --tab-active:rgba(192,132,252,0.2);
+}
+.daughter-app .app-bg{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 10%,rgba(168,85,247,0.15),transparent),
+    radial-gradient(ellipse 50% 30% at 10% 80%,rgba(236,72,153,0.1),transparent),
+    #0d0520;
+}
+
+/* ── SON THEME ───────────────────────────── */
+.son-app{
+  background:#0a1200;
+  --accent:#4ade80;--accent2:#86efac;--accent3:#16a34a;
+  --card-bg:rgba(5,46,22,0.4);--card-border:rgba(74,222,128,0.2);
+  --text:#dcfce7;--text2:#86efac;--text3:#166534;
+  --green:#4ade80;--red:#f87171;--yellow:#fde68a;
+  --tab-active:rgba(74,222,128,0.15);
+}
+.son-app .app-bg{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(74,222,128,0.08),transparent),
+    repeating-linear-gradient(0deg,transparent,transparent 31px,rgba(74,222,128,0.03) 31px,rgba(74,222,128,0.03) 32px),
+    repeating-linear-gradient(90deg,transparent,transparent 31px,rgba(74,222,128,0.03) 31px,rgba(74,222,128,0.03) 32px),
+    #0a1200;
+}
+
+/* ── PARENT THEME ────────────────────────── */
+.parent-app{
+  background:#0f0f1a;
+  --accent:#fbbf24;--accent2:#fde68a;--accent3:#d97706;
+  --card-bg:rgba(30,30,50,0.6);--card-border:rgba(251,191,36,0.2);
+  --text:#fef3c7;--text2:#fcd34d;--text3:#92400e;
+  --green:#4ade80;--red:#f87171;--yellow:#fbbf24;
+  --tab-active:rgba(251,191,36,0.1);
+}
+.parent-app .app-bg{
+  position:fixed;inset:0;pointer-events:none;z-index:0;background:#0f0f1a;
+}
+
+/* ── MAIN APP LAYOUT ─────────────────────── */
+#main-app{flex-direction:column}
+.app-content{position:relative;z-index:1;flex:1;display:flex;flex-direction:column}
+
+/* Header */
+.header{padding:16px 20px 12px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.header-left{display:flex;align-items:center;gap:10px}
+.user-pill{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:50px;border:1px solid var(--card-border);background:var(--card-bg);backdrop-filter:blur(10px)}
+.user-pill-emoji{font-size:22px;line-height:1}
+.user-pill-name{font-size:14px;font-weight:700;color:var(--text)}
+.header-right{display:flex;align-items:center;gap:8px}
+.pts-pill{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:50px;border:1px solid var(--card-border);background:var(--card-bg);backdrop-filter:blur(10px)}
+.pts-num{font-size:16px;font-weight:800;color:var(--accent)}
+.pts-label{font-size:11px;color:var(--text2)}
+.switch-btn{padding:7px 12px;border-radius:50px;border:1px solid var(--card-border);background:transparent;color:var(--text2);font-size:12px}
+
+/* Date bar */
+.date-bar{padding:0 20px 12px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.date-str{font-size:13px;color:var(--text2);font-weight:500}
+.sync-dot-wrap{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3)}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.sync-dot.offline{background:var(--yellow);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;padding:0 16px;margin-bottom:4px;position:relative;z-index:2}
+.tab{flex:1;padding:9px 4px;border:none;background:transparent;color:var(--text2);font-size:13px;font-weight:600;border-radius:var(--r3);transition:all 0.2s}
+.tab.active{background:var(--tab-active);color:var(--accent)}
+
+/* Panels */
+.panels{flex:1;overflow-y:auto;padding:8px 16px 100px;position:relative;z-index:2}
+.panel{display:none}
+.panel.active{display:block}
+
+/* Section label */
+.sec-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin:14px 0 8px 2px;display:flex;align-items:center;gap:8px}
+.sec-label::after{content:'';flex:1;height:1px;background:var(--card-border)}
+
+/* Task card */
+.task-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r2);padding:13px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;transition:all 0.2s;position:relative;overflow:hidden}
+.task-card.done{opacity:.55}
+.task-card.done::after{content:'✓';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--green);font-weight:700}
+.task-card.locked{opacity:.4}
+.task-card.locked::after{content:'🔒';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:16px}
+.task-card.today-only::before{content:'今日';position:absolute;top:6px;right:8px;font-size:9px;background:rgba(255,255,255,0.1);color:var(--text2);border-radius:4px;padding:2px 5px;letter-spacing:.5px}
+.task-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:rgba(255,255,255,0.07)}
+.task-info{flex:1;min-width:0}
+.task-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;line-height:1.3}
+.task-note{font-size:11px;color:var(--text2);line-height:1.4}
+.task-pts{display:flex;align-items:center;justify-content:flex-end;min-width:52px}
+.pts-badge{font-size:15px;font-weight:800;color:var(--green);text-align:right}
+.pts-badge.neg{color:var(--red)}
+.pts-badge.zero{color:var(--text2)}
+.task-btn{width:40px;height:40px;border-radius:10px;border:1.5px solid;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:all 0.15s;background:transparent}
+.task-btn.earn{border-color:rgba(134,239,172,0.5);color:var(--green)}
+.task-btn.earn:active{background:rgba(134,239,172,0.2);transform:scale(0.9)}
+.task-btn.deduct{border-color:rgba(249,168,212,0.5);color:var(--red)}
+.task-btn.deduct:active{background:rgba(249,168,212,0.2);transform:scale(0.9)}
+.task-btn:disabled{opacity:.3;cursor:default}
+
+/* Log panel */
+.log-item{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r3);padding:11px 14px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.log-emoji{font-size:20px;width:32px;text-align:center;flex-shrink:0}
+.log-info{flex:1}
+.log-name{font-size:13px;font-weight:600;color:var(--text)}
+.log-time{font-size:11px;color:var(--text3);margin-top:1px}
+.log-pts{font-size:14px;font-weight:800}
+.log-pts.pos{color:var(--green)}
+.log-pts.neg{color:var(--red)}
+
+/* Score panel */
+.score-hero{background:var(--card-bg);border:1px solid var(--card-border);border-radius:20px;padding:24px;text-align:center;margin-bottom:12px}
+.score-big{font-size:56px;font-weight:900;color:var(--accent);line-height:1}
+.score-unit{font-size:16px;color:var(--text2);margin-top:4px}
+.score-streak{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.streak-item{padding:6px 14px;border-radius:50px;background:rgba(255,255,255,0.07);font-size:12px;color:var(--text2)}
+
+/* Settle panel */
+.settle-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r2);padding:20px;margin-bottom:12px}
+.settle-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:16px}
+.settle-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--card-border)}
+.settle-row:last-child{border:none}
+.settle-person{display:flex;align-items:center;gap:10px}
+.settle-name{font-size:14px;font-weight:600;color:var(--text)}
+.settle-cnt{font-size:11px;color:var(--text3);margin-top:1px}
+.settle-pts{font-size:20px;font-weight:800;color:var(--green)}
+.settle-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.settle-btn{padding:14px;border-radius:var(--r2);border:none;font-size:14px;font-weight:700;transition:opacity 0.2s}
+.settle-btn:active{opacity:.8}
+.settle-btn.primary{background:var(--accent);color:#000}
+.settle-btn.secondary{background:var(--card-bg);border:1px solid var(--card-border);color:var(--text)}
+
+/* Bottom nav */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(0,0,0,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--card-border);display:flex;padding:8px 0 max(env(safe-area-inset-bottom),8px);z-index:10}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border:none;background:transparent;color:var(--text3);font-size:10px;font-weight:600;letter-spacing:.3px;transition:color 0.2s}
+.nav-btn.active{color:var(--accent)}
+.nav-icon{font-size:20px;line-height:1}
+
+/* Toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(20,20,30,0.95);backdrop-filter:blur(20px);color:#fff;padding:12px 20px;border-radius:50px;font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,0.15);opacity:0;transition:all 0.3s;pointer-events:none;z-index:999;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Offline banner */
+.offline-bar{margin:0 16px 8px;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);border-radius:var(--r3);padding:9px 14px;font-size:12px;color:#fbbf24;display:none;align-items:center;gap:8px;position:relative;z-index:2}
+.offline-bar.show{display:flex}
+
+/* Pixel font for son */
+.son-app .pts-num{font-feature-settings:"tnum"}
+.son-app .score-big{text-shadow:0 0 20px rgba(74,222,128,0.5)}
+.daughter-app .score-big{text-shadow:0 0 20px rgba(192,132,252,0.5)}
+
+/* Son pixel grid accent */
+.son-app .task-icon{border-radius:4px;image-rendering:pixelated}
+.son-app .task-card{border-radius:var(--r3)}
+
+/* Daughter sparkles */
+.daughter-app .task-card.done .task-icon::after{content:'✨'}
+
+/* Parent deduct form */
+.deduct-form{background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--r2);padding:16px;margin-bottom:10px}
+.deduct-form-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.target-btns{display:flex;gap:8px;margin-bottom:12px}
+.target-btn{flex:1;padding:10px;border-radius:var(--r3);border:1px solid var(--card-border);background:transparent;color:var(--text2);font-size:13px;font-weight:600}
+.target-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(255,255,255,0.05)}
+
+/* month selector */
+.month-tabs{display:flex;gap:8px;margin-bottom:12px}
+.month-tab{padding:6px 14px;border-radius:50px;border:1px solid var(--card-border);background:transparent;color:var(--text2);font-size:12px;cursor:pointer}
+.month-tab.active{background:var(--tab-active);color:var(--accent);border-color:var(--accent)}
+
+/* weekday strip */
+.dow-strip{display:flex;gap:4px;padding:0 16px 10px;position:relative;z-index:2;overflow-x:auto;scrollbar-width:none}
+.dow-strip::-webkit-scrollbar{display:none}
+.dow-chip{flex:1;min-width:40px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:var(--r3);border:1px solid transparent;background:transparent;cursor:pointer;transition:all 0.18s}
+.dow-chip:active{transform:scale(0.93)}
+.dow-chip .dc-label{font-size:10px;font-weight:700;letter-spacing:.5px;color:var(--text3);text-transform:uppercase}
+.dow-chip .dc-num{font-size:14px;font-weight:700;color:var(--text2)}
+.dow-chip .dc-dot{width:4px;height:4px;border-radius:50%;background:transparent;margin-top:1px}
+.dow-chip.today .dc-label{color:var(--accent2)}
+.dow-chip.today .dc-num{color:var(--accent)}
+.dow-chip.today .dc-dot{background:var(--accent)}
+.dow-chip.selected{background:var(--tab-active);border-color:var(--card-border)}
+.dow-chip.selected .dc-label{color:var(--accent2)}
+.dow-chip.selected .dc-num{color:var(--accent)}
+.dow-chip.has-tasks .dc-dot{background:var(--text3)}
+.dow-chip.today.has-tasks .dc-dot{background:var(--accent)}
+/* browse-mode banner */
+.browse-banner{margin:0 16px 6px;padding:8px 14px;border-radius:var(--r3);background:rgba(255,255,255,0.05);border:1px solid var(--card-border);font-size:12px;color:var(--text2);display:none;align-items:center;gap:8px}
+.browse-banner.show{display:flex}
+</style>
+</head>
+<body>
+<div class="app daughter-app" id="app">
+
+<!-- ── SELECT USER ── -->
+<div id="select-user" class="screen">
+  <div class="su-title">學習 &amp; 家事打卡</div>
+  <div style="font-size:13px;color:rgba(255,255,255,0.3);text-align:center">選擇你的角色</div>
+  <div class="su-cards">
+    <div class="su-card daughter" onclick="startLogin(&#39;daughter&#39;)">
+      <div class="su-card-emoji">🖤</div>
+      <div class="su-card-info">
+        <div class="su-card-name">女兒</div>
+        <div class="su-card-sub">庫洛米的世界 ✦</div>
+      </div>
+      <div class="su-card-arrow">›</div>
+    </div>
+    <div class="su-card son" onclick="startLogin(&#39;son&#39;)">
+      <div class="su-card-emoji">⛏️</div>
+      <div class="su-card-info">
+        <div class="su-card-name">兒子</div>
+        <div class="su-card-sub">Minecraft 模式 ▶</div>
+      </div>
+      <div class="su-card-arrow">›</div>
+    </div>
+  </div>
+  <button class="su-parent" onclick="startLogin(&#39;parent&#39;)">🔐 爸媽登入（扣點用）</button>
+</div>
+
+<!-- ── PIN SCREEN ── -->
+<div id="pin-screen" class="screen daughter-theme">
+  <div class="pin-avatar" id="pin-avatar">🖤</div>
+  <div class="pin-title" id="pin-title">女兒</div>
+  <div class="pin-sub" id="pin-sub">輸入密碼</div>
+  <div class="pin-dots" id="pin-dots">
+    <div class="pin-dot"></div><div class="pin-dot"></div>
+    <div class="pin-dot"></div><div class="pin-dot"></div>
+  </div>
+  <div class="pin-keypad">
+    <div class="pin-key" onclick="pinKey(&#39;1&#39;)">1</div>
+    <div class="pin-key" onclick="pinKey(&#39;2&#39;)">2</div>
+    <div class="pin-key" onclick="pinKey(&#39;3&#39;)">3</div>
+    <div class="pin-key" onclick="pinKey(&#39;4&#39;)">4</div>
+    <div class="pin-key" onclick="pinKey(&#39;5&#39;)">5</div>
+    <div class="pin-key" onclick="pinKey(&#39;6&#39;)">6</div>
+    <div class="pin-key" onclick="pinKey(&#39;7&#39;)">7</div>
+    <div class="pin-key" onclick="pinKey(&#39;8&#39;)">8</div>
+    <div class="pin-key" onclick="pinKey(&#39;9&#39;)">9</div>
+    <div class="pin-key" style="visibility:hidden"></div>
+    <div class="pin-key" onclick="pinKey(&#39;0&#39;)">0</div>
+    <div class="pin-key del" onclick="pinDel()">⌫</div>
+  </div>
+  <div class="pin-error" id="pin-error"></div>
+  <button class="pin-back" onclick="showScreen(&#39;select-user&#39;)">← 返回</button>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="main-app" class="screen active">
+  <div class="app-bg"></div>
+  <div class="app-content">
+    <div class="header">
+      <div class="header-left">
+        <div class="user-pill">
+          <span class="user-pill-emoji" id="h-emoji">🖤</span>
+          <span class="user-pill-name" id="h-name">女兒</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="pts-pill">
+          <span class="pts-num" id="h-pts">0</span>
+          <span class="pts-label">點</span>
+        </div>
+        <button class="switch-btn" onclick="doSwitch()">切換</button>
+      </div>
+    </div>
+    <div class="date-bar">
+      <span class="date-str" id="h-date">2026/5/24 (週日)</span>
+      <div class="sync-dot-wrap">
+        <div class="sync-dot" id="sync-dot"></div>
+        <span id="sync-label">已同步</span>
+      </div>
+    </div>
+    <div class="offline-bar" id="offline-bar">⚡ 離線模式 — 連線後自動補傳</div>
+    <div class="dow-strip" id="dow-strip"><button class="dow-chip has-tasks" onclick="selectDow(1)">
+      <span class="dc-label">MON</span>
+      <span class="dc-num">一</span>
+      <span class="dc-dot"></span>
+    </button><button class="dow-chip has-tasks" onclick="selectDow(2)">
+      <span class="dc-label">TUE</span>
+      <span class="dc-num">二</span>
+      <span class="dc-dot"></span>
+    </button><button class="dow-chip has-tasks" onclick="selectDow(3)">
+      <span class="dc-label">WED</span>
+      <span class="dc-num">三</span>
+      <span class="dc-dot"></span>
+    </button><button class="dow-chip has-tasks" onclick="selectDow(4)">
+      <span class="dc-label">THU</span>
+      <span class="dc-num">四</span>
+      <span class="dc-dot"></span>
+    </button><button class="dow-chip selected has-tasks" onclick="selectDow(5)">
+      <span class="dc-label">FRI</span>
+      <span class="dc-num">五</span>
+      <span class="dc-dot"></span>
+    </button><button class="dow-chip has-tasks" onclick="selectDow(6)">
+      <span class="dc-label">SAT</span>
+      <span class="dc-num">六</span>
+      <span class="dc-dot"></span>
+    </button><button class="dow-chip today has-tasks" onclick="selectDow(0)">
+      <span class="dc-label">SUN</span>
+      <span class="dc-num">日</span>
+      <span class="dc-dot"></span>
+    </button></div>
+    <div class="browse-banner show" id="browse-banner">👀 瀏覽週五 — 只能查看，無法打卡</div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" onclick="switchTab(&#39;tasks&#39;)">今日任務</button>
+      <button class="tab" onclick="switchTab(&#39;log&#39;)">紀錄</button>
+      <button class="tab" onclick="switchTab(&#39;score&#39;)">成績</button>
+      <button class="tab" onclick="switchTab(&#39;settle&#39;)">結算</button>
+    </div>
+    <div class="panels">
+      <!-- TASKS -->
+      <div class="panel active" id="panel-tasks"><div class="sec-label">項目 (週五，瀏覽模式)</div><div class="task-card">
+          <div class="task-icon">🧺</div>
+          <div class="task-info">
+            <div class="task-name">週五洗衣日 — 髒衣服裝袋</div>
+            <div class="task-note">週五專屬</div>
+          </div>
+          <div class="task-pts"><div class="pts-badge ">+3</div></div>
+          
+        </div><div class="task-card">
+          <div class="task-icon">🌙</div>
+          <div class="task-info">
+            <div class="task-name">晚餐前：洗澡/洗碗/清書包/補文具/補零食</div>
+            <div class="task-note">週一到五，晚餐前完成</div>
+          </div>
+          <div class="task-pts"><div class="pts-badge ">+1</div></div>
+          
+        </div><div class="task-card">
+          <div class="task-icon">📚</div>
+          <div class="task-info">
+            <div class="task-name">晚餐前：拿作業聯絡簿＋寫完作業</div>
+            <div class="task-note">週一到五</div>
+          </div>
+          <div class="task-pts"><div class="pts-badge ">+1</div></div>
+          
+        </div><div class="task-card">
+          <div class="task-icon">⛏️</div>
+          <div class="task-info">
+            <div class="task-name">Minecraft 20 分鐘（週五）</div>
+            <div class="task-note">⚠️ 需先完成髒衣服裝袋才能用</div>
+          </div>
+          <div class="task-pts"><div class="pts-badge zero">—</div></div>
+          
+        </div><div class="task-card">
+          <div class="task-icon">😴</div>
+          <div class="task-info">
+            <div class="task-name">9:40 前睡覺（週五）</div>
+            <div class="task-note">週五，09:50後無法打卡</div>
+          </div>
+          <div class="task-pts"><div class="pts-badge ">+2</div></div>
+          
+        </div><div class="task-card">
+          <div class="task-icon">🏠</div>
+          <div class="task-info">
+            <div class="task-name">整理房間桌面 or 地板</div>
+            <div class="task-note">每天晚上 8 點前打卡</div>
+          </div>
+          <div class="task-pts"><div class="pts-badge ">+1</div></div>
+          
+        </div></div>
+      <!-- LOG -->
+      <div class="panel" id="panel-log"></div>
+      <!-- SCORE -->
+      <div class="panel" id="panel-score"></div>
+      <!-- SETTLE -->
+      <div class="panel" id="panel-settle"></div>
+    </div>
+    <div class="bottom-nav">
+      <button class="nav-btn active" id="nav-tasks" onclick="switchTab(&#39;tasks&#39;)"><div class="nav-icon">📋</div>任務</button>
+      <button class="nav-btn" id="nav-log" onclick="switchTab(&#39;log&#39;)"><div class="nav-icon">📖</div>紀錄</button>
+      <button class="nav-btn" id="nav-score" onclick="switchTab(&#39;score&#39;)"><div class="nav-icon">⭐</div>成績</button>
+      <button class="nav-btn" id="nav-settle" onclick="switchTab(&#39;settle&#39;)"><div class="nav-icon">💰</div>結算</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────
+const DEFAULT_PINS = {daughter:'0802',son:'0802',parent:'067527'};
+const USER_INFO = {
+  daughter:{name:'女兒',emoji:'🖤',theme:'daughter-app',label:'庫洛米'},
+  son:{name:'兒子',emoji:'⛏️',theme:'son-app',label:'Steve'},
+  parent:{name:'爸媽',emoji:'🔐',theme:'parent-app',label:'管理員'},
+};
+const DAYS = ['日','一','二','三','四','五','六'];
+
+// ── TASK DEFINITIONS ────────────────────────────────────
+// type: earn|deduct|info
+// days: array of 0-6 (0=Sun), empty=every day
+// dailyLimit: true = only once per day per user
+// timeNote: display hint
+// lock: id of task that must be done first
+const ALL_TASKS = [
+  {id:'eng20',name:'英文發音練習 20 分鐘',emoji:'🗣️',pts:3,type:'earn',days:[0,6],dailyLimit:true,note:'週六日各預設一次打卡'},
+  {id:'eng10',name:'英文發音練習 10 分鐘',emoji:'🎧',pts:3,type:'earn',days:[1,2,3,4],dailyLimit:true,note:'⚠️ 8:40前完成（刷牙除外需全做完）'},
+  {id:'laundry_bag',name:'週五洗衣日 — 髒衣服裝袋',emoji:'🧺',pts:3,type:'earn',days:[5],dailyLimit:true,note:'週五專屬'},
+  {id:'science_yt',name:'科學 YouTube（週三科學日）',emoji:'🔬',pts:0,type:'info',days:[3],dailyLimit:false,note:'可換其他時間看，不增減點數'},
+  {id:'eng_yt',name:'英文 YouTube（週二英文日）',emoji:'📺',pts:2,type:'earn',days:[2],dailyLimit:true,note:'週二可看英文YouTube'},
+  {id:'evening_routine',name:'晚餐前：洗澡/洗碗/清書包/補文具/補零食',emoji:'🌙',pts:1,type:'earn',days:[1,2,3,4,5],dailyLimit:true,note:'週一到五，晚餐前完成'},
+  {id:'homework',name:'晚餐前：拿作業聯絡簿＋寫完作業',emoji:'📚',pts:1,type:'earn',days:[1,2,3,4,5],dailyLimit:true,note:'週一到五'},
+  {id:'minecraft',name:'Minecraft 20 分鐘（週五）',emoji:'⛏️',pts:0,type:'info',days:[5],dailyLimit:false,note:'⚠️ 需先完成髒衣服裝袋才能用',lock:'laundry_bag'},
+  {id:'socks_bag',name:'週四裝髒襪子到洗衣袋',emoji:'🧦',pts:1,type:'earn',days:[4],dailyLimit:true,note:'晚餐後完成'},
+  {id:'sleep_early',name:'9:20 前睡覺',emoji:'😴',pts:2,type:'earn',days:[1,2,3,4],dailyLimit:true,note:'週一到週四，09:30後無法打卡',timeLimit:{cutoffH:21,cutoffM:30}},
+  {id:'sleep_early_fri',name:'9:40 前睡覺（週五）',emoji:'😴',pts:2,type:'earn',days:[5],dailyLimit:true,note:'週五，09:50後無法打卡',timeLimit:{cutoffH:21,cutoffM:50}},
+  {id:'sleep_early_weekend',name:'8:10 前睡覺（週六日）',emoji:'🌙',pts:2,type:'earn',days:[0,6],dailyLimit:true,note:'週六日，08:20後無法打卡',timeLimit:{cutoffH:20,cutoffM:20}},
+  {id:'tidy_room',name:'整理房間桌面 or 地板',emoji:'🏠',pts:1,type:'earn',days:[],dailyLimit:true,note:'每天晚上 8 點前打卡'},
+  // parent-only deductions
+  {id:'ded_towel',name:'洗澡完衣服/浴巾未歸位',emoji:'🛁',pts:-2,type:'deduct',days:[],dailyLimit:false,note:'爸媽扣點',parentOnly:true},
+  {id:'ded_room',name:'房間地板滿多雜物未收',emoji:'🪣',pts:-2,type:'deduct',days:[],dailyLimit:false,note:'爸媽扣點',parentOnly:true},
+];
+
+// ── STATE ────────────────────────────────────────────────
+let S = {
+  pins:{daughter:'0802',son:'0802',parent:'067527'},
+  records:{}, // {userId: [{id,taskId,pts,ts,month,day},...]}
+  // records are keyed by userId
+};
+let currentUser = null; // 'daughter'|'son'|'parent'
+let pinBuffer = '';
+let pinMode = ''; // login | setup
+let isOnline = navigator.onLine;
+let pendingSync = [];
+
+function today(){return new Date().toISOString().slice(0,10)}
+function todayDow(){return new Date().getDay()} // 0=Sun
+function monthKey(){return new Date().toISOString().slice(0,7)}
+
+// ── PERSISTENCE ──────────────────────────────────────────
+function load(){
+  try{
+    const raw=localStorage.getItem('study_chore_v1');
+    if(raw){const d=JSON.parse(raw);S=Object.assign(S,d);}
+    const ps=localStorage.getItem('study_chore_pending');
+    if(ps) pendingSync=JSON.parse(ps);
+  }catch(e){}
+}
+function save(){
+  try{
+    localStorage.setItem('study_chore_v1',JSON.stringify(S));
+    localStorage.setItem('study_chore_pending',JSON.stringify(pendingSync));
+  }catch(e){}
+  // Cloud sync via shared storage
+  if(window.storage){
+    window.storage.set('study_chore_shared',JSON.stringify({records:S.records}),true).catch(()=>{});
+  }
+}
+async function syncCloud(){
+  if(!window.storage||!isOnline) return;
+  try{
+    const res=await window.storage.get('study_chore_shared',true);
+    if(res&&res.value){
+      const cloud=JSON.parse(res.value);
+      let added=0;
+      if(cloud.records){
+        for(const uid of Object.keys(cloud.records)){
+          if(!S.records[uid]) S.records[uid]=[];
+          const localIds=new Set(S.records[uid].map(r=>r.id));
+          const newRecs=(cloud.records[uid]||[]).filter(r=>!localIds.has(r.id));
+          if(newRecs.length){S.records[uid]=[...S.records[uid],...newRecs];added+=newRecs.length;}
+        }
+      }
+      if(added>0){save();renderAll();showToast('📲 同步 '+added+' 筆新紀錄');}
+    }
+  }catch(e){}
+}
+
+// ── SCREEN ───────────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── LOGIN FLOW ───────────────────────────────────────────
+function startLogin(userId){
+  currentUser=userId;
+  pinBuffer='';
+  const info=USER_INFO[userId];
+  // Check if first time (pin never changed from default == first setup)
+  const storedPin=S.pins[userId];
+  const isFirstTime=(userId!=='parent'&&storedPin===DEFAULT_PINS[userId]&&!localStorage.getItem('pin_set_'+userId));
+  pinMode=isFirstTime?'setup':'login';
+  document.getElementById('pin-avatar').textContent=info.emoji;
+  document.getElementById('pin-title').textContent=info.name;
+  document.getElementById('pin-sub').textContent=isFirstTime?'第一次登入，請設定4位數密碼（預設0802）':'輸入密碼';
+  document.getElementById('pin-error').textContent='';
+  updatePinDots();
+  const ps=document.getElementById('pin-screen');
+  ps.className='screen active';
+  if(userId==='daughter') ps.classList.add('daughter-theme');
+  else if(userId==='son') ps.classList.add('son-theme');
+  else ps.classList.add('parent-theme');
+  showScreen('pin-screen');
+}
+function pinKey(k){
+  if(pinBuffer.length>=4) return;
+  pinBuffer+=k;
+  updatePinDots();
+  if(pinBuffer.length===4) setTimeout(checkPin,120);
+}
+function pinDel(){
+  pinBuffer=pinBuffer.slice(0,-1);
+  updatePinDots();
+  document.getElementById('pin-error').textContent='';
+}
+function updatePinDots(){
+  document.querySelectorAll('.pin-dot').forEach((d,i)=>{
+    d.classList.toggle('filled',i<pinBuffer.length);
+  });
+}
+function checkPin(){
+  const entered=pinBuffer;
+  pinBuffer='';
+  updatePinDots();
+  if(pinMode==='setup'){
+    S.pins[currentUser]=entered;
+    localStorage.setItem('pin_set_'+currentUser,'1');
+    save();
+    enterApp();
+    showToast('✅ 密碼設定完成：'+entered);
+    return;
+  }
+  // login
+  if(entered===S.pins[currentUser]){
+    enterApp();
+  } else {
+    document.getElementById('pin-error').textContent='密碼錯誤，請再試一次';
+    setTimeout(()=>{document.getElementById('pin-error').textContent='';},2000);
+  }
+}
+function enterApp(){
+  if(!S.records[currentUser]) S.records[currentUser]=[];
+  selectedDow = null;
+  const info=USER_INFO[currentUser];
+  const app=document.getElementById('app');
+  app.className='app '+info.theme;
+  showScreen('main-app');
+  switchTab('tasks');
+  renderAll();
+  updateSyncUI();
+}
+function doSwitch(){currentUser=null;showScreen('select-user');}
+
+// ── TABS ─────────────────────────────────────────────────
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const tabEl=document.querySelector('.tab[onclick*="\''+t+'\'"]');
+  if(tabEl) tabEl.classList.add('active');
+  document.getElementById('panel-'+t).classList.add('active');
+  const navEl=document.getElementById('nav-'+t);
+  if(navEl) navEl.classList.add('active');
+  if(t==='tasks'){ renderDowStrip(); renderTasks(); }
+  if(t==='log') renderLog();
+  if(t==='score') renderScore();
+  if(t==='settle') renderSettle();
+}
+
+// ── RENDER ALL ───────────────────────────────────────────
+function renderAll(){
+  const info=USER_INFO[currentUser];
+  document.getElementById('h-emoji').textContent=info.emoji;
+  document.getElementById('h-name').textContent=info.name;
+  document.getElementById('h-pts').textContent=totalPts(currentUser,monthKey());
+  const d=new Date();
+  document.getElementById('h-date').textContent=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+' (週'+DAYS[d.getDay()]+')';
+  renderDowStrip();
+  renderTasks();
+}
+
+// ── POINTS ───────────────────────────────────────────────
+function totalPts(userId,month){
+  const recs=S.records[userId]||[];
+  return recs.filter(r=>r.month===month).reduce((s,r)=>s+r.pts,0);
+}
+function todayDoneIds(userId){
+  const recs=S.records[userId]||[];
+  const t=today();
+  return new Set(recs.filter(r=>r.day===t).map(r=>r.taskId));
+}
+
+// ── TASKS ────────────────────────────────────────────────
+let selectedDow = null; // null = today
+
+function renderDowStrip(){
+  const todayReal = new Date().getDay();
+  const strip = document.getElementById('dow-strip');
+  const isParent = currentUser === 'parent';
+  if(isParent){ strip.innerHTML=''; return; }
+  const order = [1,2,3,4,5,6,0];
+  const labelZH = ['日','一','二','三','四','五','六'];
+  const engMap = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const hasTasks = d => ALL_TASKS.some(t=>!t.parentOnly&&(t.days.length===0||t.days.includes(d)));
+  const activeDow = selectedDow !== null ? selectedDow : todayReal;
+  let html = order.map(d => {
+    const isToday = d === todayReal;
+    const isSelected = d === activeDow;
+    const hasT = hasTasks(d);
+    let cls = 'dow-chip';
+    if(isToday) cls += ' today';
+    if(isSelected) cls += ' selected';
+    if(hasT) cls += ' has-tasks';
+    return `<button class="${cls}" onclick="selectDow(${d})">
+      <span class="dc-label">${engMap[d]}</span>
+      <span class="dc-num">${labelZH[d]}</span>
+      <span class="dc-dot"></span>
+    </button>`;
+  }).join('');
+  strip.innerHTML = html;
+}
+
+function selectDow(d){
+  const todayReal = new Date().getDay();
+  selectedDow = (d === todayReal) ? null : d;
+  renderDowStrip();
+  renderTasks();
+  const banner = document.getElementById('browse-banner');
+  const labelZH = ['日','一','二','三','四','五','六'];
+  if(selectedDow !== null){
+    banner.textContent = '👀 瀏覽週' + labelZH[d] + ' — 只能查看，無法打卡';
+    banner.classList.add('show');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+function renderTasks(){
+  const todayReal = new Date().getDay();
+  const dow = selectedDow !== null ? selectedDow : todayReal;
+  const isBrowse = selectedDow !== null;
+  const doneIds = todayDoneIds(currentUser);
+  const isParent = currentUser === 'parent';
+  const labelZH = ['日','一','二','三','四','五','六'];
+
+  let visibleTasks = ALL_TASKS.filter(t => {
+    if(isParent) return t.parentOnly || false;
+    if(t.parentOnly) return false;
+    if(t.days.length === 0) return true;
+    return t.days.includes(dow);
+  });
+
+  let html = '';
+
+  if(isParent){
+    html += '<div class="sec-label">扣點項目</div>';
+    html += `<div class="deduct-form">
+      <div class="deduct-form-title">🔐 選擇要扣點的對象</div>
+      <div class="target-btns">
+        <button class="target-btn ${deductTarget==='daughter'?'active':''}" onclick="setDeductTarget('daughter')">🖤 女兒</button>
+        <button class="target-btn ${deductTarget==='son'?'active':''}" onclick="setDeductTarget('son')">⛏️ 兒子</button>
+      </div>
+    </div>`;
+    visibleTasks.forEach(t => {
+      html += `<div class="task-card">
+        <div class="task-icon">${t.emoji}</div>
+        <div class="task-info">
+          <div class="task-name">${t.name}</div>
+          <div class="task-note">${t.note}</div>
+        </div>
+        <div class="task-pts"><div class="pts-badge neg">${t.pts}</div></div>
+        <button class="task-btn deduct" onclick="doDeduct('${t.id}')">−</button>
+      </div>`;
+    });
+  } else {
+    const available = visibleTasks.filter(t => !t.parentOnly);
+    if(!available.length){
+      html = `<div style="text-align:center;padding:60px 0;color:var(--text3)">週${labelZH[dow]} 沒有排定項目 🎉</div>`;
+    } else {
+      const suffix = isBrowse ? ` (週${labelZH[dow]}，瀏覽模式)` : ` (週${labelZH[dow]})`;
+      html += `<div class="sec-label">項目${suffix}</div>`;
+      available.forEach(t => {
+        const done = !isBrowse && t.dailyLimit && doneIds.has(t.id);
+        const locked = !isBrowse && t.lock && !doneIds.has(t.lock);
+        // Time-based lock: only apply on today's real view
+        let timeLocked = false;
+        if(!isBrowse && t.timeLimit){
+          const now = new Date();
+          const nowMins = now.getHours()*60 + now.getMinutes();
+          const cutoffMins = t.timeLimit.cutoffH*60 + t.timeLimit.cutoffM;
+          if(nowMins >= cutoffMins) timeLocked = true;
+        }
+        const ptsDisplay = t.pts > 0 ? '+' + t.pts : (t.pts < 0 ? t.pts : '—');
+        const earnClass = t.pts >= 0 ? 'earn' : 'deduct';
+        let cardClass = 'task-card';
+        if(done) cardClass += ' done';
+        if(locked || timeLocked) cardClass += ' locked';
+        const timeLockNote = timeLocked ? ` ⏰ 已過 ${t.timeLimit.cutoffH}:${String(t.timeLimit.cutoffM).padStart(2,'0')}` : '';
+        const showBtn = !isBrowse && !done && !locked && !timeLocked;
+        html += `<div class="${cardClass}">
+          <div class="task-icon">${t.emoji}</div>
+          <div class="task-info">
+            <div class="task-name">${t.name}</div>
+            ${(t.note||timeLockNote) ? `<div class="task-note">${t.note||''}${timeLockNote}</div>` : ''}
+          </div>
+          <div class="task-pts"><div class="pts-badge ${t.pts<0?'neg':t.pts===0?'zero':''}">${ptsDisplay}</div></div>
+          ${showBtn ? `<button class="task-btn ${earnClass}" onclick="doTask('${t.id}')">${t.pts>=0?'＋':'−'}</button>` : ''}
+        </div>`;
+      });
+    }
+  }
+  document.getElementById('panel-tasks').innerHTML = html;
+}
+
+let deductTarget='daughter';
+function setDeductTarget(u){
+  deductTarget=u;
+  renderTasks();
+}
+function doDeduct(taskId){
+  const t=ALL_TASKS.find(x=>x.id===taskId);
+  if(!t) return;
+  if(!deductTarget){showToast('請先選擇要扣點的對象');return;}
+  addRecord(deductTarget,taskId,t.pts);
+  showToast(`${USER_INFO[deductTarget].emoji} ${USER_INFO[deductTarget].name} ${t.pts}點`);
+}
+function doTask(taskId){
+  const t=ALL_TASKS.find(x=>x.id===taskId);
+  if(!t) return;
+  const doneIds=todayDoneIds(currentUser);
+  if(t.dailyLimit&&doneIds.has(taskId)){showToast('今天已打卡囉！');return;}
+  if(t.lock&&!doneIds.has(t.lock)){
+    const lockTask=ALL_TASKS.find(x=>x.id===t.lock);
+    showToast('🔒 請先完成：'+lockTask.name);
+    return;
+  }
+  addRecord(currentUser,taskId,t.pts);
+  const sign=t.pts>=0?'+':'';
+  showToast(t.emoji+' '+t.name+' '+sign+t.pts+'點！');
+  renderAll();
+  document.getElementById('h-pts').textContent=totalPts(currentUser,monthKey());
+}
+function addRecord(userId,taskId,pts){
+  if(!S.records[userId]) S.records[userId]=[];
+  const rec={
+    id:Date.now()+'_'+Math.random().toString(36).slice(2,5),
+    taskId,pts,
+    ts:Date.now(),
+    month:monthKey(),
+    day:today(),
+  };
+  S.records[userId].unshift(rec);
+  if(!isOnline) pendingSync.push(rec.id);
+  save();
+}
+
+// ── LOG ──────────────────────────────────────────────────
+function renderLog(){
+  const recs=(S.records[currentUser]||[]).slice(0,50);
+  if(!recs.length){
+    document.getElementById('panel-log').innerHTML='<div style="text-align:center;padding:60px 0;color:var(--text3)">還沒有紀錄</div>';
+    return;
+  }
+  let html='';
+  recs.forEach(r=>{
+    const t=ALL_TASKS.find(x=>x.id===r.taskId)||{name:r.taskId,emoji:'📌'};
+    const sign=r.pts>=0?'+':'';
+    const cls=r.pts>=0?'pos':'neg';
+    const d=new Date(r.ts);
+    const timeStr=(d.getMonth()+1)+'/'+(d.getDate())+' '+(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
+    html+=`<div class="log-item">
+      <div class="log-emoji">${t.emoji}</div>
+      <div class="log-info">
+        <div class="log-name">${t.name}</div>
+        <div class="log-time">${timeStr}</div>
+      </div>
+      <div class="log-pts ${cls}">${sign}${r.pts}</div>
+    </div>`;
+  });
+  document.getElementById('panel-log').innerHTML=html;
+}
+
+// ── SCORE ────────────────────────────────────────────────
+function renderScore(){
+  const month=monthKey();
+  const pts=totalPts(currentUser,month);
+  const recs=S.records[currentUser]||[];
+  const monthRecs=recs.filter(r=>r.month===month);
+  const earnCount=monthRecs.filter(r=>r.pts>0).length;
+  const deductCount=monthRecs.filter(r=>r.pts<0).length;
+  const d=new Date();
+  const html=`
+    <div class="score-hero">
+      <div class="score-big">${pts}</div>
+      <div class="score-unit">${d.getMonth()+1}月累積點數</div>
+      <div class="score-streak">
+        <div class="streak-item">✅ 完成 ${earnCount} 項</div>
+        <div class="streak-item">📅 共 ${monthRecs.length} 筆</div>
+        ${deductCount>0?`<div class="streak-item" style="color:var(--red)">⚠️ 扣點 ${deductCount} 次</div>`:''}
+      </div>
+    </div>
+    <div class="sec-label">本月明細（前20筆）</div>
+    ${monthRecs.slice(0,20).map(r=>{
+      const t=ALL_TASKS.find(x=>x.id===r.taskId)||{name:r.taskId,emoji:'📌'};
+      const sign=r.pts>=0?'+':'';
+      const cls=r.pts>=0?'pos':'neg';
+      const dt=new Date(r.ts);
+      return `<div class="log-item">
+        <div class="log-emoji">${t.emoji}</div>
+        <div class="log-info">
+          <div class="log-name">${t.name}</div>
+          <div class="log-time">${(dt.getMonth()+1)}/${dt.getDate()}</div>
+        </div>
+        <div class="log-pts ${cls}">${sign}${r.pts}</div>
+      </div>`;
+    }).join('')}
+  `;
+  document.getElementById('panel-score').innerHTML=html;
+}
+
+// ── SETTLE ───────────────────────────────────────────────
+function renderSettle(){
+  const month=monthKey();
+  const d=new Date();
+  const monthLabel=d.getFullYear()+'年'+(d.getMonth()+1)+'月';
+  const users=['daughter','son'];
+  const rows=users.map(uid=>{
+    const info=USER_INFO[uid];
+    const recs=(S.records[uid]||[]).filter(r=>r.month===month);
+    const pts=recs.reduce((s,r)=>s+r.pts,0);
+    const cnt=recs.length;
+    return `<div class="settle-row">
+      <div class="settle-person">
+        <div style="font-size:28px">${info.emoji}</div>
+        <div><div class="settle-name">${info.name}</div><div class="settle-cnt">${cnt} 筆紀錄</div></div>
+      </div>
+      <div class="settle-pts" style="color:${pts>=0?'var(--green)':'var(--red)'}">${pts} 點</div>
+    </div>`;
+  }).join('');
+  
+  const html=`
+    <div class="settle-card">
+      <div class="settle-title">📊 ${monthLabel} 結算</div>
+      ${rows}
+    </div>
+    <div class="settle-btns">
+      <button class="settle-btn primary" onclick="shareToLine()">📤 傳 LINE</button>
+      <button class="settle-btn secondary" onclick="copyReport()">複製明細</button>
+    </div>
+    <div style="height:12px"></div>
+    <button onclick="confirmNewMonth()" style="width:100%;padding:13px;border-radius:var(--r2);background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.25);color:var(--red);font-size:13px;font-weight:700">🔄 開始新的一個月</button>
+  `;
+  document.getElementById('panel-settle').innerHTML=html;
+}
+function generateReport(){
+  const month=monthKey();
+  const d=new Date();
+  const ml=d.getFullYear()+'年'+(d.getMonth()+1)+'月';
+  let r='🏠 學習打卡 '+ml+' 結算\n'+'─'.repeat(20)+'\n';
+  ['daughter','son'].forEach(uid=>{
+    const info=USER_INFO[uid];
+    const recs=(S.records[uid]||[]).filter(x=>x.month===month);
+    const pts=recs.reduce((s,x)=>s+x.pts,0);
+    r+=info.emoji+' '+info.name+'：'+pts+' 點（'+recs.length+'筆）\n';
+  });
+  r+='─'.repeat(20)+'\n明細：\n';
+  ['daughter','son'].forEach(uid=>{
+    const info=USER_INFO[uid];
+    const recs=(S.records[uid]||[]).filter(x=>x.month===month).slice(0,15);
+    recs.forEach(rec=>{
+      const t=ALL_TASKS.find(x=>x.id===rec.taskId)||{name:rec.taskId};
+      const sign=rec.pts>=0?'+':'';
+      const dt=new Date(rec.ts);
+      r+=info.emoji+' '+(dt.getMonth()+1)+'/'+(dt.getDate())+' '+t.name+' '+sign+rec.pts+'\n';
+    });
+  });
+  return r;
+}
+function shareToLine(){window.open('https://line.me/R/msg/text/?'+encodeURIComponent(generateReport()),'_blank');}
+function copyReport(){
+  navigator.clipboard.writeText(generateReport())
+    .then(()=>showToast('📋 已複製到剪貼簿'))
+    .catch(()=>showToast('請長按手動複製'));
+}
+function confirmNewMonth(){
+  if(confirm('確定開始新的一個月？本月資料保留，點數歸零重新計算。')){
+    showToast('🎉 新的一個月，加油！');
+  }
+}
+
+// ── SYNC ─────────────────────────────────────────────────
+function updateSyncUI(){
+  const dot=document.getElementById('sync-dot');
+  const lbl=document.getElementById('sync-label');
+  const bar=document.getElementById('offline-bar');
+  if(isOnline){dot.className='sync-dot';lbl.textContent='已同步';bar.classList.remove('show');}
+  else{dot.className='sync-dot offline';lbl.textContent='離線('+(pendingSync.length)+'待傳)';bar.classList.add('show');}
+}
+window.addEventListener('online',()=>{
+  isOnline=true;updateSyncUI();
+  if(pendingSync.length){showToast('📶 已連線，上傳 '+pendingSync.length+' 筆');pendingSync=[];save();}
+  setTimeout(()=>{updateSyncUI();syncCloud();},500);
+});
+window.addEventListener('offline',()=>{isOnline=false;updateSyncUI();});
+setInterval(()=>{if(isOnline&&currentUser) syncCloud();},15000);
+
+// ── TOAST ────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ── INIT ─────────────────────────────────────────────────
+load();
+syncCloud();
+</script>
+
+
+</div></body></html>
